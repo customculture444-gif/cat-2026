@@ -1,0 +1,813 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>고양이가 봐주는 올해의 운세</title>
+  <style>
+    :root{
+      --bg1:#0b1020;
+      --bg2:#141a33;
+      --card:#1c2448;
+      --card2:#111736;
+      --line:rgba(255,255,255,.14);
+      --text:rgba(255,255,255,.92);
+      --muted:rgba(255,255,255,.65);
+      --accent:#8ee6ff;
+      --accent2:#ffd28e;
+      --shadow: 0 18px 50px rgba(0,0,0,.45);
+      --radius:22px;
+    }
+
+    *{ box-sizing:border-box; }
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, "Apple SD Gothic Neo", "Noto Sans KR", Segoe UI, Roboto, Helvetica, Arial;
+      color:var(--text);
+      min-height:100vh;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      background:
+        radial-gradient(1200px 700px at 20% 10%, rgba(142,230,255,.18), transparent 60%),
+        radial-gradient(900px 600px at 80% 30%, rgba(255,210,142,.14), transparent 55%),
+        linear-gradient(160deg, var(--bg1), var(--bg2));
+      overflow-x:hidden;
+    }
+
+    .wrap{
+      width:min(980px, 92vw);
+      margin: 32px auto;
+    }
+
+    .panel{
+      border:1px solid var(--line);
+      border-radius: var(--radius);
+      background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.03));
+      box-shadow: var(--shadow);
+      overflow:hidden;
+    }
+
+    header{
+      padding: 26px 26px 16px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:16px;
+    }
+
+    .title h1{
+      margin:0;
+      font-size: 22px;
+      letter-spacing:-.3px;
+    }
+    .title p{
+      margin:6px 0 0;
+      color:var(--muted);
+      font-size: 14px;
+      line-height:1.5;
+    }
+
+    .badge{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      padding: 10px 12px;
+      border-radius: 999px;
+      border:1px solid var(--line);
+      background: rgba(0,0,0,.18);
+      color: var(--muted);
+      font-size: 13px;
+      user-select:none;
+      white-space:nowrap;
+    }
+    .dot{
+      width:10px;height:10px;border-radius:50%;
+      background: radial-gradient(circle at 30% 30%, #fff, var(--accent));
+      box-shadow: 0 0 18px rgba(142,230,255,.35);
+    }
+
+    .content{
+      padding: 8px 26px 26px;
+      display:grid;
+      grid-template-columns: 1.05fr .95fr;
+      gap: 18px;
+    }
+
+    @media (max-width: 860px){
+      .content{ grid-template-columns: 1fr; }
+      header{ align-items:flex-start; flex-direction:column; }
+      .badge{ align-self:flex-start; }
+    }
+
+    /* CAT */
+    .catStage{
+      border:1px solid var(--line);
+      border-radius: var(--radius);
+      background:
+        radial-gradient(700px 240px at 40% 20%, rgba(142,230,255,.09), transparent 60%),
+        radial-gradient(500px 220px at 70% 35%, rgba(255,210,142,.08), transparent 55%),
+        linear-gradient(180deg, rgba(0,0,0,.18), rgba(0,0,0,.08));
+      padding: 18px;
+      min-height: 360px;
+      position:relative;
+      overflow:hidden;
+    }
+
+    .spark{
+      position:absolute;
+      inset:-30px;
+      background:
+        radial-gradient(2px 2px at 12% 25%, rgba(255,255,255,.7), transparent 60%),
+        radial-gradient(2px 2px at 30% 70%, rgba(255,255,255,.55), transparent 60%),
+        radial-gradient(2px 2px at 55% 38%, rgba(255,255,255,.65), transparent 60%),
+        radial-gradient(2px 2px at 75% 62%, rgba(255,255,255,.5), transparent 60%),
+        radial-gradient(2px 2px at 88% 28%, rgba(255,255,255,.55), transparent 60%);
+      opacity:.5;
+      pointer-events:none;
+      filter: blur(.2px);
+      animation: float 6s ease-in-out infinite;
+    }
+    @keyframes float{
+      0%,100%{ transform: translateY(0px); opacity:.45; }
+      50%{ transform: translateY(10px); opacity:.6; }
+    }
+
+    .cat{
+      width: 260px;
+      height: 260px;
+      margin: 22px auto 8px;
+      position: relative;
+      transform: translateZ(0);
+    }
+
+    .cat .head{
+      width: 180px; height: 160px;
+      margin: 0 auto;
+      background: linear-gradient(180deg, #f3c7a5, #e9b894);
+      border-radius: 80px 80px 70px 70px;
+      position:relative;
+      box-shadow: 0 18px 36px rgba(0,0,0,.25);
+      border:1px solid rgba(0,0,0,.08);
+    }
+
+    .ear{
+      width: 58px; height: 58px;
+      background: linear-gradient(180deg, #f3c7a5, #e9b894);
+      position:absolute;
+      top:-18px;
+      border-radius: 12px 12px 6px 6px;
+      transform: rotate(12deg);
+      border:1px solid rgba(0,0,0,.08);
+    }
+    .ear.left{ left:12px; transform: rotate(-14deg); }
+    .ear.right{ right:12px; }
+
+    .ear::after{
+      content:"";
+      position:absolute;
+      inset: 12px 12px 10px;
+      background: linear-gradient(180deg, #ffb9c8, #f3a5b8);
+      border-radius: 10px 10px 6px 6px;
+      opacity:.85;
+    }
+
+    .face{
+      position:absolute;
+      inset: 36px 18px 18px;
+    }
+
+    .eyes{
+      display:flex;
+      justify-content:space-between;
+      padding: 0 14px;
+      margin-top: 4px;
+    }
+    .eye{
+      width: 34px; height: 34px;
+      background: radial-gradient(circle at 30% 30%, #ffffff, #b7ffdc);
+      border-radius: 50%;
+      position:relative;
+      overflow:hidden;
+      box-shadow: 0 8px 20px rgba(0,0,0,.18);
+    }
+    .eye::after{
+      content:"";
+      position:absolute;
+      width: 14px; height: 22px;
+      left: 10px; top: 7px;
+      background: #1d2a23;
+      border-radius: 9px;
+      opacity:.95;
+    }
+    .eye::before{
+      content:"";
+      position:absolute;
+      width: 8px; height: 8px;
+      left: 8px; top: 8px;
+      background: rgba(255,255,255,.9);
+      border-radius: 50%;
+    }
+
+    .nose{
+      width: 18px; height: 14px;
+      background: #ff8aa6;
+      margin: 10px auto 0;
+      border-radius: 6px 6px 10px 10px;
+      position:relative;
+      filter: drop-shadow(0 6px 10px rgba(0,0,0,.15));
+    }
+    .mouth{
+      width: 52px; height: 20px;
+      margin: 6px auto 0;
+      position:relative;
+    }
+    .mouth::before, .mouth::after{
+      content:"";
+      position:absolute;
+      width: 24px; height: 14px;
+      border: 2px solid rgba(0,0,0,.35);
+      border-top:0;
+      border-left:0;
+      border-radius: 0 0 16px 0;
+      top:0;
+    }
+    .mouth::before{
+      left: 2px;
+      transform: scaleX(-1);
+    }
+    .mouth::after{
+      right: 2px;
+    }
+
+    .whiskers{
+      position:absolute;
+      left:0; right:0;
+      top: 64px;
+      height: 50px;
+      pointer-events:none;
+      opacity:.8;
+    }
+    .whiskers span{
+      position:absolute;
+      width: 64px;
+      height: 2px;
+      background: rgba(0,0,0,.28);
+      border-radius: 2px;
+    }
+    .wL1{ left:-4px; top: 8px; transform: rotate(8deg); }
+    .wL2{ left:-6px; top: 22px; }
+    .wL3{ left:-4px; top: 36px; transform: rotate(-10deg); }
+    .wR1{ right:-4px; top: 8px; transform: rotate(-8deg); }
+    .wR2{ right:-6px; top: 22px; }
+    .wR3{ right:-4px; top: 36px; transform: rotate(10deg); }
+
+    .body{
+      width: 210px; height: 130px;
+      margin: -18px auto 0;
+      background: linear-gradient(180deg, #f3c7a5, #e6b08a);
+      border-radius: 100px 100px 70px 70px;
+      position:relative;
+      box-shadow: 0 22px 45px rgba(0,0,0,.22);
+      border:1px solid rgba(0,0,0,.08);
+    }
+
+    .paws{
+      position:absolute;
+      bottom:-10px;
+      left: 0; right:0;
+      display:flex;
+      justify-content:center;
+      gap: 16px;
+    }
+    .paw{
+      width: 56px; height: 34px;
+      background: linear-gradient(180deg, #f7d2b6, #eebd9a);
+      border-radius: 18px;
+      border:1px solid rgba(0,0,0,.06);
+      box-shadow: 0 10px 18px rgba(0,0,0,.16);
+      position:relative;
+      overflow:hidden;
+    }
+    .paw::after{
+      content:"";
+      position:absolute;
+      left: 8px; top: 10px;
+      width: 40px; height: 16px;
+      background: rgba(0,0,0,.06);
+      border-radius: 14px;
+      filter: blur(6px);
+      opacity:.35;
+    }
+
+    .speech{
+      margin: 14px auto 0;
+      max-width: 520px;
+      text-align:center;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    /* CARD AREA */
+    .cardStage{
+      border:1px solid var(--line);
+      border-radius: var(--radius);
+      background: linear-gradient(180deg, rgba(0,0,0,.16), rgba(0,0,0,.08));
+      padding: 18px;
+      min-height: 360px;
+      display:flex;
+      flex-direction:column;
+      gap: 12px;
+    }
+
+    .hint{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap: 12px;
+      color: var(--muted);
+      font-size: 13px;
+      user-select:none;
+    }
+
+    .cards{
+      display:grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+      margin-top: 6px;
+      flex:1;
+      align-items:stretch;
+    }
+
+    @media (max-width: 860px){
+      .cards{ grid-template-columns: repeat(3, 1fr); }
+    }
+    @media (max-width: 520px){
+      .cards{ grid-template-columns: repeat(2, 1fr); }
+    }
+
+    .cardBtn{
+      appearance:none;
+      border:1px solid var(--line);
+      border-radius: 18px;
+      background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(0,0,0,.05));
+      box-shadow: 0 14px 28px rgba(0,0,0,.24);
+      cursor:pointer;
+      position:relative;
+      overflow:hidden;
+      min-height: 170px;
+      transform: translateY(0);
+      transition: transform .16s ease, border-color .16s ease, box-shadow .16s ease;
+    }
+    .cardBtn:hover{
+      transform: translateY(-4px);
+      border-color: rgba(142,230,255,.35);
+      box-shadow: 0 18px 34px rgba(0,0,0,.32);
+    }
+    .cardBtn:active{ transform: translateY(-1px) scale(.99); }
+
+    .cardArt{
+      position:absolute;
+      inset:0;
+      background:
+        radial-gradient(240px 140px at 50% 20%, rgba(142,230,255,.18), transparent 60%),
+        radial-gradient(220px 140px at 50% 80%, rgba(255,210,142,.12), transparent 60%),
+        linear-gradient(180deg, rgba(28,36,72,.9), rgba(17,23,54,.92));
+    }
+    .cardArt::after{
+      content:"";
+      position:absolute;
+      inset:14px;
+      border-radius: 14px;
+      border:1px dashed rgba(255,255,255,.18);
+      opacity:.9;
+    }
+    .cardSig{
+      position:absolute;
+      left: 14px;
+      right: 14px;
+      bottom: 14px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      color: rgba(255,255,255,.72);
+      font-size: 12px;
+      letter-spacing:.2px;
+    }
+    .miniGem{
+      width: 12px; height: 12px;
+      border-radius: 4px;
+      background: radial-gradient(circle at 30% 30%, #fff, var(--accent2));
+      box-shadow: 0 0 18px rgba(255,210,142,.28);
+      opacity:.9;
+    }
+
+    .cardTop{
+      position:absolute;
+      left:14px; top: 14px;
+      display:flex; align-items:center; gap:8px;
+      font-size: 12px;
+      color: rgba(255,255,255,.68);
+    }
+    .sparkle{
+      width: 10px; height: 10px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #fff, var(--accent));
+      box-shadow: 0 0 18px rgba(142,230,255,.28);
+      opacity:.85;
+    }
+
+    .result{
+      display:none;
+      flex-direction:column;
+      gap: 14px;
+      padding: 12px 2px 0;
+      animation: pop .24s ease-out;
+    }
+
+    @keyframes pop{
+      from{ transform: translateY(6px); opacity: .0; }
+      to{ transform: translateY(0); opacity: 1; }
+    }
+
+    .resultCard{
+      border:1px solid var(--line);
+      border-radius: var(--radius);
+      background:
+        radial-gradient(680px 260px at 10% 20%, rgba(142,230,255,.10), transparent 62%),
+        radial-gradient(520px 260px at 90% 30%, rgba(255,210,142,.10), transparent 60%),
+        linear-gradient(180deg, rgba(0,0,0,.16), rgba(0,0,0,.08));
+      padding: 18px;
+      box-shadow: 0 18px 44px rgba(0,0,0,.28);
+    }
+
+    .resultCard h2{
+      margin: 0 0 8px;
+      font-size: 18px;
+      letter-spacing:-.2px;
+    }
+    .resultCard .meta{
+      display:flex;
+      flex-wrap:wrap;
+      gap:8px;
+      margin-bottom: 10px;
+    }
+    .pill{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      padding: 8px 10px;
+      border-radius: 999px;
+      border:1px solid var(--line);
+      background: rgba(0,0,0,.18);
+      color: var(--muted);
+      font-size: 12px;
+      user-select:none;
+    }
+    .pill b{ color: var(--text); font-weight: 700; }
+
+    .resultText{
+      margin: 0;
+      font-size: 14px;
+      line-height: 1.75;
+      color: rgba(255,255,255,.84);
+      white-space: pre-line;
+    }
+
+    .btnRow{
+      display:flex;
+      gap: 10px;
+      flex-wrap:wrap;
+    }
+    .btn{
+      appearance:none;
+      border:1px solid var(--line);
+      border-radius: 14px;
+      padding: 12px 14px;
+      cursor:pointer;
+      color: var(--text);
+      background: linear-gradient(180deg, rgba(255,255,255,.08), rgba(0,0,0,.12));
+      box-shadow: 0 12px 26px rgba(0,0,0,.26);
+      transition: transform .15s ease, border-color .15s ease;
+      font-size: 14px;
+      display:inline-flex;
+      align-items:center;
+      gap:10px;
+      user-select:none;
+    }
+    .btn:hover{
+      transform: translateY(-2px);
+      border-color: rgba(142,230,255,.35);
+    }
+    .btn:active{ transform: translateY(0); }
+
+    .btn .ico{
+      width: 10px; height: 10px; border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #fff, var(--accent));
+      box-shadow: 0 0 18px rgba(142,230,255,.25);
+    }
+
+    .footerNote{
+      color: rgba(255,255,255,.55);
+      font-size: 12px;
+      line-height: 1.5;
+      padding: 0 2px;
+    }
+
+    /* Screen toggles */
+    .screen-pick .cards{ display:grid; }
+    .screen-pick .result{ display:none; }
+
+    .screen-result .cards{ display:none; }
+    .screen-result .result{ display:flex; }
+
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="panel" id="app">
+      <header>
+        <div class="title">
+          <h1>🐾 고양이가 봐주는 올해의 운세</h1>
+          <p>카드 5장 중 한 장을 고르면, 고양이가 올해의 흐름을 살짝 알려줘요.</p>
+        </div>
+        <div class="badge" title="랜덤 운세">
+          <span class="dot"></span>
+          <span id="yearLabel"></span>년 운세
+        </div>
+      </header>
+
+      <div class="content">
+        <!-- LEFT: cat -->
+        <section class="catStage" aria-label="고양이 점쟁이">
+          <div class="spark"></div>
+
+          <div class="cat" aria-hidden="true">
+            <div class="head">
+              <div class="ear left"></div>
+              <div class="ear right"></div>
+
+              <div class="face">
+                <div class="eyes">
+                  <div class="eye"></div>
+                  <div class="eye"></div>
+                </div>
+                <div class="nose"></div>
+                <div class="mouth"></div>
+
+                <div class="whiskers">
+                  <span class="wL1"></span><span class="wL2"></span><span class="wL3"></span>
+                  <span class="wR1"></span><span class="wR2"></span><span class="wR3"></span>
+                </div>
+              </div>
+            </div>
+            <div class="body">
+              <div class="paws">
+                <div class="paw"></div>
+                <div class="paw"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="speech" id="speech">
+            “자… 마음을 가다듬고 카드 한 장을 골라봐. 올해의 힌트가 거기 있어.”
+          </div>
+        </section>
+
+        <!-- RIGHT: cards / result -->
+        <section class="cardStage" aria-label="카드 선택 영역">
+          <div class="hint">
+            <span>👇 카드 5장 중 <b style="color:var(--text)">한 장</b>을 선택하세요</span>
+            <span style="opacity:.8">클릭하면 바로 운세가 나와요</span>
+          </div>
+
+          <div class="cards" id="cards">
+            <!-- injected by JS -->
+          </div>
+
+          <div class="result" id="result">
+            <div class="resultCard">
+              <h2 id="resultTitle">올해의 운세</h2>
+              <div class="meta" id="meta"></div>
+              <p class="resultText" id="resultText"></p>
+            </div>
+
+            <div class="btnRow">
+              <button class="btn" id="retryBtn" type="button">
+                <span class="ico"></span>
+                다시 하기
+              </button>
+              <button class="btn" id="copyBtn" type="button">
+                <span class="ico" style="background: radial-gradient(circle at 30% 30%, #fff, var(--accent2)); box-shadow: 0 0 18px rgba(255,210,142,.25);"></span>
+                운세 복사
+              </button>
+            </div>
+
+            <div class="footerNote">
+              * 재미로 보는 운세예요. 그래도 고양이는 진지합니다 🐈‍⬛✨
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ====== Data ======
+    const YEAR = new Date().getFullYear();
+    const yearLabel = document.getElementById("yearLabel");
+    yearLabel.textContent = YEAR;
+
+    // 5장의 카드(각 카드별 성향/키워드/운세 텍스트)
+    const fortunes = [
+      {
+        title: `${YEAR}년 운세: “큰 흐름이 바뀌는 해”`,
+        tags: ["변화", "이동", "새 출발"],
+        score: { 연애: 72, 금전: 68, 건강: 75, 일: 80 },
+        text:
+`올해는 “익숙한 것”을 정리하고 “새로운 판”을 깔기 좋은 해예요.
+하던 방식이 답답하게 느껴질 수 있는데, 그건 성장 신호!
+
+✔︎ 포인트
+- 상반기에는 정리/정돈, 하반기에는 확장/도전이 잘 맞아요.
+- 작은 시도(새 습관, 새 프로젝트)가 큰 결과로 이어질 가능성이 높아요.
+
+🐾 고양이 조언
+“망설이면 발톱만 길어져. 한 번에 크게 말고, 한 걸음씩!”`
+      },
+      {
+        title: `${YEAR}년 운세: “사람 운이 강한 해”`,
+        tags: ["인연", "협업", "소개"],
+        score: { 연애: 78, 금전: 66, 건강: 70, 일: 76 },
+        text:
+`올해는 사람을 통해 길이 열리는 해예요.
+혼자 끙끙대기보다 “물어보기/공유하기”가 답!
+
+✔︎ 포인트
+- 주변에서 제안이 들어오면 가볍게라도 대화의 판을 열어보세요.
+- 새로운 커뮤니티/스터디/모임이 의외의 기회를 줘요.
+
+🐾 고양이 조언
+“냥도 혼자 사냥하지만… 가끔은 같이 놀면 더 크게 잡는다.”`
+      },
+      {
+        title: `${YEAR}년 운세: “금전 감각이 예민해지는 해”`,
+        tags: ["저축", "정리", "가치소비"],
+        score: { 연애: 64, 금전: 82, 건강: 71, 일: 73 },
+        text:
+`올해는 돈 흐름을 “정리”하면 크게 편해지는 해예요.
+충동 소비보다 ‘왜 이게 필요한지’ 기준이 생겨요.
+
+✔︎ 포인트
+- 자동이체/구독 정리, 지출 카테고리 재설계가 강력 추천!
+- 큰돈보다 ‘새는 돈’이 핵심이에요.
+
+🐾 고양이 조언
+“간식도 좋지만… 캔 쌓아두면 마음이 든든하지.”`
+      },
+      {
+        title: `${YEAR}년 운세: “몸과 마음의 리듬을 찾는 해”`,
+        tags: ["회복", "루틴", "컨디션"],
+        score: { 연애: 70, 금전: 65, 건강: 84, 일: 69 },
+        text:
+`올해는 ‘열심히’보다 ‘꾸준히’가 승리해요.
+컨디션이 결과를 좌우하니 루틴을 잡는 게 운을 올립니다.
+
+✔︎ 포인트
+- 잠/식사/운동 중 한 가지만 제대로 해도 효과가 커요.
+- 무리한 계획보다 “실행 가능한 최소치”가 최고!
+
+🐾 고양이 조언
+“냥이처럼 낮잠도 실력이다. 쉬어야 오래 간다.”`
+      },
+      {
+        title: `${YEAR}년 운세: “성과가 눈에 보이는 해”`,
+        tags: ["성취", "평가", "결과"],
+        score: { 연애: 69, 금전: 74, 건강: 73, 일: 86 },
+        text:
+`올해는 노력의 결과가 ‘표면’으로 드러나는 해예요.
+특히 일/학업/프로젝트에서 인정받을 가능성이 높아요.
+
+✔︎ 포인트
+- 기록(포트폴리오, 회고, 노트)이 운을 더 키워줘요.
+- 완벽주의보다 “완성”을 선택하면 속도가 붙어요.
+
+🐾 고양이 조언
+“사냥은 타이밍! 끝까지 미루지 말고 지금 마무리!”`
+      }
+    ];
+
+    // ====== UI refs ======
+    const app = document.getElementById("app");
+    const cardsEl = document.getElementById("cards");
+    const resultEl = document.getElementById("result");
+    const resultTitleEl = document.getElementById("resultTitle");
+    const resultTextEl = document.getElementById("resultText");
+    const metaEl = document.getElementById("meta");
+    const speechEl = document.getElementById("speech");
+    const retryBtn = document.getElementById("retryBtn");
+    const copyBtn = document.getElementById("copyBtn");
+
+    // ====== Helpers ======
+    const clamp = (n, min, max) => Math.max(min, Math.min(max, n));
+
+    function makePill(label, value){
+      const div = document.createElement("div");
+      div.className = "pill";
+      div.innerHTML = `${label} <b>${value}</b>`;
+      return div;
+    }
+
+    function renderCards(){
+      cardsEl.innerHTML = "";
+      for(let i=0; i<5; i++){
+        const btn = document.createElement("button");
+        btn.className = "cardBtn";
+        btn.type = "button";
+        btn.setAttribute("aria-label", `카드 ${i+1} 선택`);
+
+        btn.innerHTML = `
+          <div class="cardArt"></div>
+          <div class="cardTop"><span class="sparkle"></span> 미스터리 카드</div>
+          <div class="cardSig">
+            <span>#${String(i+1).padStart(2,"0")}</span>
+            <span style="display:flex;align-items:center;gap:8px;">
+              <span class="miniGem"></span>
+              <span>Pick me</span>
+            </span>
+          </div>
+        `;
+
+        btn.addEventListener("click", () => pickCard(i));
+        cardsEl.appendChild(btn);
+      }
+    }
+
+    function pickCard(index){
+      // index는 0~4. 랜덤성을 섞고 싶으면 여기서 섞어도 됨.
+      const fortune = fortunes[index];
+
+      // 화면 전환
+      app.classList.remove("screen-pick");
+      app.classList.add("screen-result");
+
+      // 결과 출력
+      resultTitleEl.textContent = fortune.title;
+      resultTextEl.textContent = fortune.text;
+
+      // 메타(키워드/점수)
+      metaEl.innerHTML = "";
+      metaEl.appendChild(makePill("키워드", fortune.tags.join(" · ")));
+      metaEl.appendChild(makePill("연애", `${clamp(fortune.score.연애, 0, 100)}점`));
+      metaEl.appendChild(makePill("금전", `${clamp(fortune.score.금전, 0, 100)}점`));
+      metaEl.appendChild(makePill("건강", `${clamp(fortune.score.건강, 0, 100)}점`));
+      metaEl.appendChild(makePill("일/학업", `${clamp(fortune.score.일, 0, 100)}점`));
+
+      // 고양이 멘트
+      speechEl.textContent = "“흠… 이 카드로군. 올해는 이렇게 흘러가겠다냥.”";
+
+      // 스크롤(모바일)
+      resultEl.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    function reset(){
+      app.classList.remove("screen-result");
+      app.classList.add("screen-pick");
+      speechEl.textContent = "“자… 마음을 가다듬고 카드 한 장을 골라봐. 올해의 힌트가 거기 있어.”";
+      renderCards();
+    }
+
+    async function copyFortune(){
+      const text =
+`${resultTitleEl.textContent}
+
+${resultTextEl.textContent}
+
+(키워드/점수)
+${[...metaEl.querySelectorAll(".pill")].map(p => p.textContent.trim()).join(" / ")}`;
+
+      try{
+        await navigator.clipboard.writeText(text);
+        copyBtn.textContent = "✅ 복사 완료!";
+        setTimeout(() => {
+          copyBtn.innerHTML = `<span class="ico" style="background: radial-gradient(circle at 30% 30%, #fff, var(--accent2)); box-shadow: 0 0 18px rgba(255,210,142,.25);"></span> 운세 복사`;
+        }, 1200);
+      }catch(e){
+        alert("복사 권한이 없어 실패했어요. 브라우저 설정을 확인해 주세요.");
+      }
+    }
+
+    // ====== Init ======
+    function init(){
+      app.classList.add("screen-pick");
+      renderCards();
+
+      retryBtn.addEventListener("click", reset);
+      copyBtn.addEventListener("click", copyFortune);
+    }
+    init();
+  </script>
+</body>
+</html>
